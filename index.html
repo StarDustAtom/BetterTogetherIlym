@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12080c">
+<meta name="description" content="Vår lilla värld — en plats för två hjärtan, minnen och vardaglig omtanke.">
 <title>Better Together</title>
 <style>
   :root{
@@ -145,6 +147,37 @@
   .secret-modal .title{color:var(--gold);letter-spacing:.28em;text-transform:uppercase;font-size:11px;margin-bottom:10px}
   .secret-modal .msg{font-style:italic;font-size:16px;line-height:1.5;color:var(--text)}
   .secret-modal .close{margin-top:20px}
+  .secret-modal .msg.left{text-align:left;white-space:pre-line;font-size:14px}
+  .secret-modal .box{max-height:85vh;overflow-y:auto}
+  /* nya inslag */
+  .todayLine{margin-top:10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);opacity:.85}
+  .card{animation:rise .55s both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  :focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+  .gardenWrap{border-radius:16px;overflow:hidden;border:1px solid rgba(217,179,106,.28);background:linear-gradient(#140e22,#22131c)}
+  .garden{display:block;width:100%;height:auto;aspect-ratio:600/220}
+  .garden .bloom{transform-box:fill-box;transform-origin:bottom center;animation:sway 4.5s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .garden .firefly{animation:glow 3.4s ease-in-out infinite}
+  @keyframes glow{0%,100%{opacity:.15}50%{opacity:.9}}
+  .ritualQ{font-size:19px;font-style:italic;text-align:center;color:var(--gold2);line-height:1.45;margin:0 0 18px}
+  .ritualGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.ritualGrid{grid-template-columns:1fr}}
+  .ritualSide{background:rgba(255,255,255,.04);border:1px solid rgba(217,179,106,.2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .ritualSide .who{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .ritualSide textarea{width:100%;min-height:76px;resize:vertical;background:rgba(255,255,255,.05);border:1px solid rgba(217,179,106,.25);border-radius:12px;color:var(--text);padding:10px;font:15px Georgia,serif;outline:none}
+  .ritualSide textarea:focus{border-color:var(--gold)}
+  .ritualSide .btn{align-self:flex-end}
+  .ritualReveal{font-style:italic;font-size:15px;line-height:1.45;color:var(--text);margin:6px 0 0;overflow-wrap:anywhere}
+  .ritualWait{font-size:13px;color:var(--muted);font-style:italic}
+  .countBig{font-size:clamp(34px,9vw,58px);line-height:1.05;color:#ffe7ad;text-align:center;margin:6px 0}
+  .countParts{display:flex;justify-content:center;gap:14px;color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  .countParts b{display:block;color:var(--gold2);font-size:20px;letter-spacing:0;text-transform:none}
+  .waitForm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:420px){.waitForm{grid-template-columns:1fr}}
+  .waitForm #saveWait{grid-column:1/-1;justify-self:center}
+  .secretHint{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:999px;border:1px solid rgba(217,179,106,.25);color:var(--gold2);cursor:pointer;font-size:11px;letter-spacing:.1em;user-select:none;transition:background .2s ease}
+  .secretHint:hover{background:rgba(217,179,106,.12)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -171,6 +204,7 @@
     <h1 class="brand">Better Together</h1>
     <h2 class="world" id="title">Vår lilla värld</h2>
     <div class="sub">— två hjärtan, en historia —</div>
+    <div class="todayLine" id="todayLine"></div>
   </header>
   <div class="grid">
     <section class="card span2"><h2>Vi två</h2><div class="profiles">
@@ -184,7 +218,13 @@
       <div class="moodRow"><div class="name" id="mName1">B</div><div class="moods" data-p="1"><div class="mood" data-v="😊">😊</div><div class="mood" data-v="🥰">🥰</div><div class="mood" data-v="😌">😌</div><div class="mood" data-v="😔">😔</div><div class="mood" data-v="😤">😤</div></div></div><div class="history" id="history"></div>
     </section>
     <section class="card span2"><h2>Veckans minne</h2><div class="memoryCard" id="memoryCard"><div class="wk" id="wkLabel">Denna vecka</div><div class="big" id="memoryBig">Ingen känsla registrerad än</div><div class="small" id="memorySmall">Registrera era känslor så bygger vi ert minne.</div></div></section>
+    <section class="card span2"><h2>Vår lilla trädgård</h2><div class="gardenWrap"><svg class="garden" id="garden" viewBox="0 0 600 220" role="img" aria-label="En trädgård som växer med era känslor"></svg></div><p class="hint" id="gardenHint"></p></section>
+    <section class="card span2"><h2>Två frågor i dag</h2><p class="ritualQ" id="ritualQ"></p><div class="ritualGrid">
+      <div class="ritualSide"><div class="who" id="rName0">A</div><textarea id="rAns0" maxlength="300" placeholder="Ditt svar …"></textarea><button class="btn" id="rLock0">Lås svar</button><p class="ritualReveal" id="rShow0"></p></div>
+      <div class="ritualSide"><div class="who" id="rName1">B</div><textarea id="rAns1" maxlength="300" placeholder="Ditt svar …"></textarea><button class="btn" id="rLock1">Lås svar</button><p class="ritualReveal" id="rShow1"></p></div>
+    </div><p class="hint" id="ritualHint">Svara var för sig. Båda svaren visas när ni har låst dem.</p><div class="row" style="justify-content:center"><button class="btn ghost" id="swapQ">Byt fråga</button></div></section>
     <section class="card span2"><h2>Vår stjärnhimmel</h2><svg class="sky" id="sky" viewBox="0 0 400 200"></svg><p class="hint" id="starInfo"></p><div class="row"><input class="field" id="starInput" maxlength="120" placeholder="Ett fint minne …"><button class="btn" id="addStar">Tänd</button></div></section>
+    <section class="card span2"><h2>Längta till</h2><div class="countBig" id="countBig">—</div><div class="countParts" id="countParts"></div><div class="waitForm"><input class="field" id="waitTitle" maxlength="60" placeholder="Vad längtar ni till?"><input class="field" type="date" id="waitDate" aria-label="Datumet"><button class="btn" id="saveWait">Spara nedräkningen</button></div></section>
     <section class="card"><h2>Tidskapseln</h2><textarea class="field" id="capText" rows="3" placeholder="Till oss i framtiden …"></textarea><div class="row"><input class="field" type="date" id="capDate" aria-label="Öppnas datum"><button class="btn" id="addCap">Lås</button></div><div id="capsules"></div></section>
     <section class="card" style="text-align:center"><h2>Dejtburken</h2><div class="thanks" id="dateIdea">Vad ska ni hitta på?</div><button class="btn" id="drawDate">Dra en lapp</button></section>
     <section class="card span2"><h2>Kärlekskuponger</h2><div class="row"><input class="field" id="couponInput" maxlength="60" placeholder="T.ex. en massage"><button class="btn" id="addCoupon">Ge</button></div><div id="coupons"></div></section>
@@ -195,7 +235,7 @@
     <section class="card"><h2>Vår låt</h2><div class="song"><input type="text" id="songTitle" placeholder="Titel"><input type="text" id="songArtist" placeholder="Artist"></div><div style="text-align:right;margin-top:10px"><button class="btn ghost" id="saveSong">Spara</button></div></section>
     <section class="card span2" style="text-align:center"><h2>Våra data</h2><button class="btn ghost" id="exportBtn">Exportera</button><button class="btn ghost" id="importBtn">Importera</button><input type="file" id="importFile" accept="application/json" style="display:none"></section>
   </div>
-  <div class="footer">✦ Byggd med kärlek · allt sparas lokalt i din webbläsare ✦</div>
+  <div class="footer">✦ Byggd med kärlek · allt sparas lokalt i din webbläsare ✦<br><span class="secretHint" id="secretHint">✦ <span id="secretCount">0</span> av 8 hemligheter hittade · ledtrådar</span></div>
 </div>
 <div class="confetti" id="confetti"></div><div class="secret-toast" id="secretToast"></div>
 <div class="secret-modal" id="secretModal"><div class="box"><div class="icon" id="smIcon">✦</div><div class="title" id="smTitle">Hemlighet</div><div class="msg" id="smMsg"></div><button class="btn ghost close" id="smClose">Stäng</button></div></div>
@@ -205,22 +245,23 @@ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,
 async function idbSet(k,v){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
 async function idbGet(k){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readonly');const req=tx.objectStore(STORE).get(k);req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}
 const KEY='better-together-v1';
-const defaults=()=>({names:['',''],startDate:'',moods:{},letters:[],timeline:[],song:{title:'',artist:''},lastMilestone:0,stars:[],capsules:[],coupons:[]});
+const defaults=()=>({names:['',''],startDate:'',moods:{},letters:[],timeline:[],song:{title:'',artist:''},lastMilestone:0,stars:[],capsules:[],coupons:[],dailyQ:{},qOffset:{},wait:{title:'',date:''},foundSecrets:[]});
 let state=load();
-function load(){try{return {...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...defaults()}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+function load(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');if(!raw||typeof raw!=='object'||Array.isArray(raw))return defaults();const d=defaults();return {...d,...raw,names:Array.isArray(raw.names)?[String(raw.names[0]||''),String(raw.names[1]||'')]:d.names,moods:raw.moods&&typeof raw.moods==='object'?raw.moods:{},dailyQ:raw.dailyQ&&typeof raw.dailyQ==='object'?raw.dailyQ:{},foundSecrets:Array.isArray(raw.foundSecrets)?raw.foundSecrets:[],wait:raw.wait&&typeof raw.wait==='object'?raw.wait:d.wait}}catch{return defaults()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{toast('Minnet är fullt – exportera och rensa lite ✦',3500)}}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function todayKey(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
 function calendarDaysBetween(a,b){const A=new Date(a.getFullYear(),a.getMonth(),a.getDate()),B=new Date(b.getFullYear(),b.getMonth(),b.getDate());return Math.round((B-A)/86400000)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderProfiles(){state.names.forEach((n,i)=>{if(document.activeElement!==$('#name'+i))$('#name'+i).value=n||'';$('#mName'+i).textContent=n||(i===0?'A':'B');const av=$('#av'+i);av.querySelector('span').textContent=(n?n[0]:(i===0?'A':'B')).toUpperCase();idbGet('photo'+i).then(url=>{if(url){av.style.backgroundImage=`url(${url})`;av.querySelector('span').style.display='none'}})})}
+function renderProfiles(){state.names.forEach((n,i)=>{if(document.activeElement!==$('#name'+i))$('#name'+i).value=n||'';const label=n||(i===0?'A':'B');$('#mName'+i).textContent=label;$('#rName'+i).textContent=label;const av=$('#av'+i);av.querySelector('span').textContent=(n?n[0]:(i===0?'A':'B')).toUpperCase();idbGet('photo'+i).then(url=>{if(url){av.style.backgroundImage=`url(${url})`;av.querySelector('span').style.display='none'}})})}
 $$('.avatar input').forEach(inp=>{inp.addEventListener('change',async()=>{const file=inp.files[0];if(!file)return;const i=+inp.dataset.i,dataUrl=await compressImage(file,512,.82);await idbSet('photo'+i,dataUrl);const av=$('#av'+i);av.style.backgroundImage=`url(${dataUrl})`;av.querySelector('span').style.display='none';toast('Vacker bild ✦')})});
 function compressImage(file,maxSize,quality){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,maxSize/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',quality))};img.onerror=rej;img.src=url})}
 function handleName(i,v){state.names[i]=v.trim();save();renderProfiles();if(v.trim().toLowerCase()==='kärlek')secretKärlek()}
 $('#name0').addEventListener('input',e=>handleName(0,e.target.value));$('#name1').addEventListener('input',e=>handleName(1,e.target.value));
-function renderStreak(){const sd=state.startDate?new Date(state.startDate+'T00:00:00'):null;if(!sd||isNaN(sd)){$('#streakNum').textContent='0';$('#sinceTxt').textContent='Välj ert startdatum';$('#milestone').textContent='';return}const today=new Date(),days=calendarDaysBetween(sd,today);if(days<0){$('#streakNum').textContent='0';$('#sinceTxt').textContent='Startdatumet ligger i framtiden';return}$('#streakNum').textContent=days;$('#sinceTxt').textContent=`Sedan ${sd.toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'})}`;const ms=[1000,365,100,30,7].find(m=>days>=m)||0;$('#milestone').textContent=ms?`✦ ${ms} dagars milstolpe nådd ✦`:'';if(ms&&ms>state.lastMilestone){state.lastMilestone=ms;save();confetti()}}
+function renderStreak(){const sd=state.startDate?new Date(state.startDate+'T00:00:00'):null;if(!sd||isNaN(sd)){$('#streakNum').textContent='0';$('#sinceTxt').textContent='Välj ert startdatum';$('#milestone').textContent='';return}const today=new Date(),days=calendarDaysBetween(sd,today);if(days<0){$('#streakNum').textContent='0';$('#sinceTxt').textContent='Startdatumet ligger i framtiden';$('#milestone').textContent='';return}$('#streakNum').textContent=days;$('#sinceTxt').textContent=`Sedan ${sd.toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'})}`;const ms=[1000,365,100,30,7].find(m=>days>=m)||0;$('#milestone').textContent=ms?`✦ ${ms} dagars milstolpe nådd ✦`:'';if(ms&&ms>state.lastMilestone){state.lastMilestone=ms;save();confetti()}}
 $('#setStart').addEventListener('click',()=>{const v=$('#startDate').value;if(!v)return;state.startDate=v;state.lastMilestone=0;save();renderStreak();toast('Ert datum är sparat ✦')});
-$$('.moods').forEach(group=>group.addEventListener('click',e=>{const m=e.target.closest('.mood');if(!m)return;const p=group.dataset.p,k=todayKey();state.moods[k]=state.moods[k]||{};state.moods[k][p]=m.dataset.v;save();renderMoods();renderMemory()}));
+$$('.moods').forEach(group=>group.addEventListener('click',e=>{const m=e.target.closest('.mood');if(!m)return;const p=group.dataset.p,k=todayKey();state.moods[k]=state.moods[k]||{};state.moods[k][p]=m.dataset.v;save();renderMoods();renderMemory();renderGarden();confetti(12)}));
+$$('.mood').forEach(m=>{m.setAttribute('role','button');m.setAttribute('tabindex','0');m.setAttribute('aria-label','Känsla '+m.dataset.v);m.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();m.click()}})});
 function renderMoods(){const k=todayKey();$$('.moods').forEach(group=>{const v=state.moods[k]?.[group.dataset.p];group.querySelectorAll('.mood').forEach(m=>m.classList.toggle('selected',m.dataset.v===v))});const hist=$('#history');hist.innerHTML='';const today=new Date();for(let i=13;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const mm=state.moods[todayKey(d)],dot=document.createElement('div');dot.className='dot';dot.title=d.toLocaleDateString('sv-SE');dot.textContent=mm?(mm['0']||mm['1']||'·'):'·';hist.appendChild(dot)}}
 function renderMemory(){const now=new Date(),weekStart=new Date(now);weekStart.setDate(now.getDate()-((now.getDay()+6)%7));let count=0;const counts={};for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);const mm=state.moods[todayKey(d)];if(mm)Object.values(mm).forEach(v=>{count++;counts[v]=(counts[v]||0)+1})}const wk=weekStart.toLocaleDateString('sv-SE',{day:'numeric',month:'long'});$('#wkLabel').textContent=`Vecka från ${wk}`;if(!count){$('#memoryBig').textContent='Ingen känsla registrerad än';$('#memorySmall').textContent='Registrera era känslor så bygger vi ert minne.';return}const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];$('#memoryBig').textContent=top;$('#memorySmall').textContent=`${count} känslor registrerade denna vecka.`}
 function renderLetters(){const box=$('#letters');box.innerHTML='';[...state.letters].reverse().forEach(l=>{const el=document.createElement('div');el.className='letter';el.innerHTML=`${escapeHtml(l.text)}<small>${new Date(l.ts).toLocaleDateString('sv-SE')}</small>`;box.appendChild(el)})}
@@ -230,46 +271,61 @@ $('#addTl').addEventListener('click',()=>{const t=$('#tlText').value.trim();if(!
 const THANKS=['Tack för att du lyssnade igår.','Tack för att du finns.','Tack för att du skrattar åt mina dåliga skämt.','Tack för att du håller mig när allt är svårt.','Tack för att du är min trygga plats.','Tack för att du utmanar mig att våga mer.','Tack för att du ser mig.','Tack för att du väljer mig varje dag.'];
 $('#newThanks').addEventListener('click',()=>{$('#thanksTxt').textContent=THANKS[Math.floor(Math.random()*THANKS.length)]});
 $('#saveSong').addEventListener('click',()=>{state.song={title:$('#songTitle').value.trim(),artist:$('#songArtist').value.trim()};save();toast('Vår låt är sparad ✦')});
-$('#exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`better-together-${todayKey()}.json`;a.click()});
+$('#exportBtn').addEventListener('click',async()=>{const photos={p0:await idbGet('photo0'),p1:await idbGet('photo1')};const json=JSON.stringify({...state,photos},null,2),name=`better-together-${todayKey()}.json`;if(window.BetterTogether&&typeof window.BetterTogether.saveBackup==='function'){window.BetterTogether.saveBackup(json,name);return}const blob=new Blob([json],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Allt, även bilderna, är nerladdat ✦')});
 $('#importBtn').addEventListener('click',()=>$('#importFile').click());
-$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state={...defaults(),...JSON.parse(r.result)};save();renderAll();toast('Allt är tillbaka ✦')}catch{alert('Kunde inte läsa filen.')}};r.readAsText(f)});
+$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const raw=JSON.parse(r.result);if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('ogiltig');const photos=raw.photos||{};delete raw.photos;const d=defaults();state={...d,...raw,names:Array.isArray(raw.names)?[String(raw.names[0]||''),String(raw.names[1]||'')]:d.names,moods:raw.moods&&typeof raw.moods==='object'?raw.moods:{},dailyQ:raw.dailyQ&&typeof raw.dailyQ==='object'?raw.dailyQ:{},foundSecrets:Array.isArray(raw.foundSecrets)?raw.foundSecrets:[],wait:raw.wait&&typeof raw.wait==='object'?raw.wait:d.wait};save();if(photos.p0)await idbSet('photo0',photos.p0);if(photos.p1)await idbSet('photo1',photos.p1);renderAll();toast('Allt är tillbaka ✦')}catch{alert('Kunde inte läsa filen.')}};r.readAsText(f)});
 function confetti(count=40){const box=$('#confetti');for(let i=0;i<count;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'vw';s.style.background=i%3===0?'#e8a0a8':i%3===1?'#d9b36a':'#fff5cc';s.style.animationDuration=1.8+Math.random()*1.4+'s';s.style.animationDelay=Math.random()*.4+'s';s.style.transform=`rotate(${Math.random()*360}deg)`;box.appendChild(s);setTimeout(()=>s.remove(),3000)}}
 let toastTimer;
 function toast(msg,duration=2600){const el=$('#secretToast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),duration)}
-function showSecret(icon,title,msg){$('#smIcon').textContent=icon;$('#smTitle').textContent=title;$('#smMsg').textContent=msg;$('#secretModal').classList.add('show')}
-$('#smClose').addEventListener('click',()=>$('#secretModal').classList.remove('show'));
-$('#secretModal').addEventListener('click',e=>{if(e.target.id==='secretModal')$('#secretModal').classList.remove('show')});
+function showSecret(icon,title,msg){$('#smIcon').textContent=icon;$('#smTitle').textContent=title;$('#smMsg').textContent=msg;$('#smMsg').classList.remove('left');$('#secretModal').classList.add('show')}
+function closeSecret(){$('#secretModal').classList.remove('show')}
+$('#smClose').addEventListener('click',closeSecret);
+$('#secretModal').addEventListener('click',e=>{if(e.target.id==='secretModal')closeSecret()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#secretModal').classList.contains('show'))closeSecret()});
+const SECRET_HINTS=[
+ ['konami','En gammal spelkod på tangentbordet: upp, upp, ner, ner …'],
+ ['moon','Månen högst uppe till höger gillar uppmärksamhet.'],
+ ['heart','Håll hjärtat mellan er lite längre än en kram.'],
+ ['karlek','Skriv det ord som allt här handlar om som namn.'],
+ ['beats','Tryck flera gånger på dagantalet i Vår resa.'],
+ ['title','Dubbelklicka på rubriken under logotypen.'],
+ ['shake','Skaka mobilen försiktigt.'],
+ ['midnight','Stanna upp när klockan slår tolv.']
+];
+function markSecret(id){if(!state.foundSecrets.includes(id)){state.foundSecrets.push(id);save();renderSecretCount();toast(`✦ Ny hemlighet hittad (${state.foundSecrets.length}/8)`,2000)}}
+function renderSecretCount(){$('#secretCount').textContent=state.foundSecrets.length}
+$('#secretHint').addEventListener('click',()=>{const missing=SECRET_HINTS.filter(([id])=>!state.foundSecrets.includes(id));$('#smIcon').textContent='✦';$('#smTitle').textContent='Ledtrådar';$('#smMsg').classList.add('left');$('#smMsg').textContent=missing.length?missing.map(([,h],i)=>`${i+1}. ${h}`).join('\n'):'Ni har hittat alla åtta hemligheter. Det finns inget mer att göra än att fortsätta skriva er egen historia.';$('#secretModal').classList.add('show')});
 const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let konamiPos=0;
 document.addEventListener('keydown',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;if(key===KONAMI[konamiPos]){konamiPos++;if(konamiPos===KONAMI.length){konamiPos=0;secretKonami()}}else konamiPos=key===KONAMI[0]?1:0});
-function secretKonami(){confetti(120);setTimeout(()=>confetti(120),400);setTimeout(()=>confetti(120),800);showSecret('✨','Du hittade koden','Kärlek är det enda som växer när man delar det. Du är en av de få som letar efter det lilla i det stora.')}
+function secretKonami(){markSecret('konami');confetti(120);setTimeout(()=>confetti(120),400);setTimeout(()=>confetti(120),800);showSecret('✨','Du hittade koden','Kärlek är det enda som växer när man delar det. Du är en av de få som letar efter det lilla i det stora.')}
 let moonClicks=0,moonTimer;
 $('#moon').addEventListener('click',()=>{moonClicks++;clearTimeout(moonTimer);moonTimer=setTimeout(()=>{moonClicks=0},2500);if(moonClicks>=7){moonClicks=0;secretMoon()}else if(moonClicks>=4)toast(`${7-moonClicks} kvar …`,900)});
-function secretMoon(){showSecret('☾','Månen viskar','"Även i mörkret är du mitt ljus. Varje kväll du tittar upp – tänk på mig."')}
+function secretMoon(){markSecret('moon');showSecret('☾','Månen viskar','"Även i mörkret är du mitt ljus. Varje kväll du tittar upp – tänk på mig."')}
 let heartDown=null,heartTimer;const heart=$('#heart');
 function startHeart(){heartDown=Date.now();heartTimer=setTimeout(()=>{if(heartDown){heartDown=null;secretHeart()}},1200)}
 function endHeart(){clearTimeout(heartTimer);heartDown=null}
 heart.addEventListener('pointerdown',startHeart);heart.addEventListener('pointerup',endHeart);heart.addEventListener('pointerleave',endHeart);heart.addEventListener('pointercancel',endHeart);
-function secretHeart(){confetti(30);showSecret('❤','Ett litet löfte','"Jag lovar att alltid komma tillbaka till dig – även när vi är arga, trötta eller vilse."')}
+function secretHeart(){markSecret('heart');confetti(30);showSecret('❤','Ett litet löfte','"Jag lovar att alltid komma tillbaka till dig – även när vi är arga, trötta eller vilse."')}
 let kärlekShown=false;
-function secretKärlek(){if(kärlekShown)return;kärlekShown=true;confetti(80);setTimeout(()=>confetti(80),400);showSecret('💛','Du skrev ordet','"Kärlek är inte att äga – det är att välja varandra om och om igen. Du valde rätt."')}
+function secretKärlek(){markSecret('karlek');if(kärlekShown)return;kärlekShown=true;confetti(80);setTimeout(()=>confetti(80),400);showSecret('💛','Du skrev ordet','"Kärlek är inte att äga – det är att välja varandra om och om igen. Du valde rätt."')}
 let streakClicks=0,streakTimer;
 $('#streakNum').addEventListener('click',()=>{streakClicks++;clearTimeout(streakTimer);streakTimer=setTimeout(()=>{streakClicks=0},2500);if(streakClicks>=5){streakClicks=0;secretHeartbeats()}});
-function secretHeartbeats(){const sd=state.startDate?new Date(state.startDate+'T00:00:00'):null;if(!sd){toast('Sätt ett startdatum först ✦');return}const days=Math.max(0,calendarDaysBetween(sd,new Date())),beats=Math.round(days*24*60*72*2),formatted=beats.toLocaleString('sv-SE');showSecret('💓','Hjärtslag','Två hjärtan har slagit '+formatted+' gånger sedan er första dag. Varje slag har varit för någon.')}
+function secretHeartbeats(){markSecret('beats');const sd=state.startDate?new Date(state.startDate+'T00:00:00'):null;if(!sd){toast('Sätt ett startdatum först ✦');return}const days=Math.max(0,calendarDaysBetween(sd,new Date())),beats=Math.round(days*24*60*72*2),formatted=beats.toLocaleString('sv-SE');showSecret('💓','Hjärtslag','Två hjärtan har slagit '+formatted+' gånger sedan er första dag. Varje slag har varit för någon.')}
 const TITLE_SECRETS=['Du vet att du kan lyssna på tystnaden mellan oss?','Det vackraste med dig är att du inte försöker vara någon annan.','Vi är inte perfekta. Vi är äkta. Det är bättre.','Varje gång du ler mot mig börjar jag om från början.','Hemma är inte en plats. Det är du.'];
-$('#title').addEventListener('dblclick',()=>showSecret('✦','En hemlighet',TITLE_SECRETS[Math.floor(Math.random()*TITLE_SECRETS.length)]));
+$('#title').addEventListener('dblclick',()=>{markSecret('title');showSecret('✦','En hemlighet',TITLE_SECRETS[Math.floor(Math.random()*TITLE_SECRETS.length)])});
 const SHAKE_SECRETS=[{icon:'🎲',title:'Ett hemligt hej',msg:'Hej från någon som tänker på dig just nu.'},{icon:'🌸',title:'En liten blomma',msg:'Du får en blomma i tanken. Den vissnar aldrig.'},{icon:'🌙',title:'God natt, vackra',msg:'Sov gott. Jag finns kvar i morgon.'},{icon:'🔥',title:'Du är min eld',msg:'Du tänder något i mig som aldrig slocknar.'}];
 let lastShake=0;
-function onMotion(e){const a=e.accelerationIncludingGravity;if(!a)return;const mag=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0),now=Date.now();if(mag>28&&now-lastShake>1200){lastShake=now;const s=SHAKE_SECRETS[Math.floor(Math.random()*SHAKE_SECRETS.length)];confetti(20);showSecret(s.icon,s.title,s.msg)}}
+function onMotion(e){const a=e.accelerationIncludingGravity;if(!a)return;const mag=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0),now=Date.now();if(mag>28&&now-lastShake>1200){lastShake=now;const s=SHAKE_SECRETS[Math.floor(Math.random()*SHAKE_SECRETS.length)];markSecret('shake');confetti(20);showSecret(s.icon,s.title,s.msg)}}
 function enableShake(){if(typeof DeviceMotionEvent==='undefined')return;if(typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(p=>{if(p==='granted')window.addEventListener('devicemotion',onMotion)}).catch(()=>{})}else window.addEventListener('devicemotion',onMotion)}
 document.addEventListener('click',enableShake,{once:true});document.addEventListener('touchstart',enableShake,{once:true});
 let lastNightKey='';try{lastNightKey=localStorage.getItem('bt-last-night')||''}catch{}
-setInterval(()=>{const now=new Date(),key=todayKey(now),h=now.getHours(),m=now.getMinutes();if(h===0&&m<2&&lastNightKey!==key){lastNightKey=key;try{localStorage.setItem('bt-last-night',key)}catch{}showSecret('🌙','God natt','Klockan är midnatt. Sov gott – imorgon börjar vi om tillsammans.')}},30000);
+setInterval(()=>{const now=new Date(),key=todayKey(now),h=now.getHours(),m=now.getMinutes();if(h===0&&m<2&&lastNightKey!==key){lastNightKey=key;try{localStorage.setItem('bt-last-night',key)}catch{}markSecret('midnight');showSecret('🌙','God natt','Klockan är midnatt. Sov gott – imorgon börjar vi om tillsammans.')}},30000);
 function el(tag,cls,text){const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e}
 const sv=ts=>new Date(ts).toLocaleDateString('sv-SE');
 function renderStars(){const sky=$('#sky'),NS='http://www.w3.org/2000/svg';sky.innerHTML='';const add=(parent,tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e};const frac=x=>x-Math.floor(x),pts=state.stars.map((st,i)=>({st,x:20+360*frac((i+1)*.618+st.ts%997/9970),y:20+160*frac((i+1)*.414+st.ts%991/9910)}));if(pts.length>1)add(sky,'polyline',{points:pts.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#d9b36a','stroke-opacity':.4});pts.forEach(p=>{const g=add(sky,'g',{});add(g,'circle',{cx:p.x,cy:p.y,r:14,fill:'transparent'});add(g,'circle',{cx:p.x,cy:p.y,r:8,fill:'#ffe7ad','fill-opacity':.2});add(g,'circle',{cx:p.x,cy:p.y,r:3.5,fill:'#fff5cc'});g.addEventListener('click',()=>{$('#starInfo').textContent=`★ ${p.st.text} · ${sv(p.st.ts)}`})});const n=pts.length;$('#starInfo').textContent=n?`${n} ${n===1?'stjärna':'stjärnor'} · tryck på en för att minnas`:'Tänd er första stjärna ✦'}
 function renderCapsules(){const box=$('#capsules');box.innerHTML='';[...state.capsules].sort((a,b)=>a.open.localeCompare(b.open)).forEach(c=>{const ready=c.open<=todayKey(),row=el('div','item');row.appendChild(el('span','',ready?'💌 Öppnas nu':'🔒 Öppnas '+c.open));if(ready){const b=el('button','btn','Läs');b.onclick=()=>showSecret('💌','Från '+sv(c.ts),c.text);row.appendChild(b)}box.appendChild(row)})}
 function renderCoupons(){const box=$('#coupons');box.innerHTML='';state.coupons.forEach(c=>{const row=el('div','item'+(c.used?' used':''));row.appendChild(el('span','','🎟 '+c.text));if(!c.used){const b=el('button','btn','Lös in');b.onclick=()=>{c.used=true;save();renderCoupons();confetti(25)};row.appendChild(b)}box.appendChild(row)})}
-$('#addStar').addEventListener('click',()=>{const t=$('#starInput').value.trim();if(!t)return;state.stars.push({text:t,ts:Date.now()});save();$('#starInput').value='';renderStars();toast('En ny stjärna lyser ✦')});
+$('#addStar').addEventListener('click',()=>{const t=$('#starInput').value.trim();if(!t)return;state.stars.push({text:t,ts:Date.now()});save();$('#starInput').value='';renderStars();renderGarden();toast('En ny stjärna lyser ✦')});
 $('#addCap').addEventListener('click',()=>{const t=$('#capText').value.trim(),d=$('#capDate').value;if(!t||!d){toast('Skriv något och välj datum');return}if(d<=todayKey()){toast('Välj ett datum i framtiden');return}state.capsules.push({text:t,open:d,ts:Date.now()});save();$('#capText').value='';$('#capDate').value='';renderCapsules();toast('Kapseln är låst 🔒')});
 $('#addCoupon').addEventListener('click',()=>{const t=$('#couponInput').value.trim();if(!t)return;state.coupons.push({text:t,used:false});save();$('#couponInput').value='';renderCoupons()});
 const DATES=['Picknick på vardagsrumsgolvet','Kvällspromenad utan mobiler','Laga en rätt ni aldrig testat','Titta på stjärnorna med varm choklad','Spelkväll – förloraren diskar','Återskapa er första dejt','Bygg en koja och se en film','Fika på ett nytt ställe','Skriv tre saker ni drömmer om','Dansa i köket till er låt'];let lastIdea='';
@@ -290,7 +346,107 @@ const SIGNS=[
 ];
 const DAILY=['Säg något fint som du brukar tänka men inte säga.','En lång kram gör mer än många ord idag.','Fråga hur dagen var, och lyssna färdigt.','Överraska med något litet.','Lägg undan mobilen en stund och se på varandra.','Skratta åt ett gammalt minne tillsammans.','Tacka för något vardagligt.','Planera något att längta till.','Var först med att säga förlåt.','Skicka ett oväntat meddelande.','Gör en syssla åt varandra.','Gå en promenad hand i hand.','Berätta vad du beundrar.'];
 SIGNS.forEach((z,i)=>{const b=document.createElement('button');b.type='button';const sym=document.createElement('b');sym.textContent=z[0]+'\uFE0E';b.append(sym,z[1]);b.onclick=()=>{$$('#signs button').forEach(x=>x.classList.toggle('selected',x===b));const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000),box=$('#signBox');box.innerHTML='';const add=(cls,t)=>{const p=document.createElement('p');p.className=cls;p.textContent=t;box.appendChild(p)};add('hint',`${z[1]} · ${z[2]} · ${z[3]}`);add('thanks',z[4]);add('',`Dagens råd: ${DAILY[(day+i)%DAILY.length]}`)};$('#signs').appendChild(b)});
-function renderAll(){renderStars();renderCapsules();renderCoupons();renderProfiles();renderStreak();renderMoods();renderMemory();renderLetters();renderTimeline();$('#songTitle').value=state.song.title||'';$('#songArtist').value=state.song.artist||'';$('#startDate').value=state.startDate||'';$('#thanksTxt').textContent=THANKS[Math.floor(Math.random()*THANKS.length)]}
+/* --- Vår lilla trädgård, daglig ritual och nedräkning --- */
+const svgNS='http://www.w3.org/2000/svg';
+function svgAdd(parent,tag,attrs,text){const e=document.createElementNS(svgNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent.appendChild(e);return e}
+function renderTodayLine(){const s=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#todayLine').textContent=s.charAt(0).toUpperCase()+s.slice(1)}
+const SEASONS=[
+ {name:'vinter',sky:['#0b1328','#231b2e'],hill1:'#3b3248',hill2:'#241d30',ground:'#cfd8e8',petal:'#dfeaf7',leaf:'#4b5f5a'},
+ {name:'vår',sky:['#151f2c','#3a2330'],hill1:'#3b4a3d',hill2:'#243329',ground:'#6c8a5e',petal:'#f6c8d2',leaf:'#7fa56b'},
+ {name:'sommar',sky:['#1b1d3a','#4a2330'],hill1:'#455c38',hill2:'#2c4028',ground:'#7fa356',petal:'#ffe3a3',leaf:'#8dbb6b'},
+ {name:'höst',sky:['#1c1226','#3a1a24'],hill1:'#55372c',hill2:'#33201d',ground:'#a7683c',petal:'#e8a06f',leaf:'#c07d44'}
+];
+const MOOD_COLOR={'😊':'#f3d48a','🥰':'#f0a9b6','😌':'#a8d0c4','😔':'#b7addb','😤':'#e38e7c'};
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967295}
+function groundY(x){return 176-13*Math.sin(x/92)-7*Math.cos(x/165)}
+function renderGarden(){
+  const g=$('#garden');g.innerHTML='';const now=new Date(),month=now.getMonth(),hour=now.getHours();
+  const season=SEASONS[Math.floor(((month+1)%12)/3)]; // dec-feb vinter, mar-maj vår ...
+  const night=hour>=20||hour<6;
+  const defs=svgAdd(g,'defs',{});
+  const grad=svgAdd(defs,'linearGradient',{id:'gSky',x1:'0',y1:'0',x2:'0',y2:'1'});
+  svgAdd(grad,'stop',{offset:'0%','stop-color':night?'#080d1f':season.sky[0]});
+  svgAdd(grad,'stop',{offset:'100%','stop-color':night?'#24131e':season.sky[1]});
+  svgAdd(g,'rect',{x:0,y:0,width:600,height:220,fill:'url(#gSky)'});
+  if(night){for(let i=0;i<26;i++){const x=hashStr('sx'+i)*580+10,y=hashStr('sy'+i)*120+10;svgAdd(g,'circle',{cx:x,cy:y,r:hashStr('sr'+i)*1.3+.5,fill:'#fff5cc',opacity:(hashStr('so'+i)*.6+.25).toFixed(2)})}
+    svgAdd(g,'circle',{cx:520,cy:44,r:16,fill:'#ffe7ad',opacity:.9});svgAdd(g,'circle',{cx:527,cy:39,r:14,fill:night?'#080d1f':season.sky[0]})}
+  else{svgAdd(g,'circle',{cx:520,cy:48,r:22,fill:'#ffe7ad',opacity:.16});svgAdd(g,'circle',{cx:520,cy:48,r:11,fill:'#ffedbf',opacity:.92})}
+  svgAdd(g,'path',{d:`M0 220 L0 ${groundY(0)} Q150 ${groundY(150)-24} 300 ${groundY(300)} T600 ${groundY(600)} L600 220 Z`,fill:season.hill1});
+  svgAdd(g,'path',{d:'M0 220 L0 196 Q180 166 340 198 T600 186 L600 220 Z',fill:season.hill2});
+  const entries=[];const today=new Date();
+  for(let i=44;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const k=todayKey(d),mm=state.moods[k];if(mm)Object.keys(mm).sort().forEach(p=>entries.push({k,p,v:mm[p]}))}
+  const recent=entries.slice(-48);
+  recent.forEach((en,idx)=>{const seed=hashStr(en.k+en.p),x=18+seed*564,y=groundY(x)+4+hashStr('y'+en.k+en.p)*14,h=18+hashStr('h'+en.k+en.p)*20,col=MOOD_COLOR[en.v]||season.petal;
+    const grp=svgAdd(g,'g',{class:'bloom',style:`animation-delay:${(idx%7)*.4}s`});
+    svgAdd(grp,'title',{},`${en.k} · ${en.v}`);
+    svgAdd(grp,'path',{d:`M${x} ${y} q${(seed-.5)*8} ${-h/2} 0 ${-h}`,stroke:season.leaf,'stroke-width':1.6,fill:'none','stroke-linecap':'round'});
+    const cy=y-h;
+    for(let p=0;p<5;p++){const a=p*Math.PI*2/5;svgAdd(grp,'circle',{cx:(x+Math.cos(a)*4.4).toFixed(1),cy:(cy+Math.sin(a)*4.4).toFixed(1),r:3.2,fill:col,opacity:.92})}
+    svgAdd(grp,'circle',{cx:x,cy:cy,r:2.4,fill:'#fff5cc'});
+  });
+  if(!recent.length){for(let i=0;i<7;i++){const x=50+i*82,y=groundY(x)+8;svgAdd(g,'path',{d:`M${x} ${y} q2 -9 0 -16`,stroke:season.leaf,'stroke-width':1.3,fill:'none',opacity:.55});svgAdd(g,'circle',{cx:x,cy:y-17,r:2.6,fill:season.petal,opacity:.65})}}
+  const flies=Math.min(14,state.stars.length+Math.floor(recent.length/6));
+  for(let i=0;i<flies;i++){svgAdd(g,'circle',{class:'firefly',cx:(30+hashStr('fx'+i)*540).toFixed(1),cy:(40+hashStr('fy'+i)*120).toFixed(1),r:1.8,fill:'#ffe7ad',style:`animation-delay:${(i*.37).toFixed(2)}s`})}
+  const wk=season.name==='vinter'?'Snön vilar över er trädgård':season.name==='vår'?'Nya skott för varje känsla':season.name==='sommar'?'Sommaren blommar för er':'Hösten samlar era minnen';
+  $('#gardenHint').textContent=recent.length?`${wk} · ${recent.length} blommor · ${state.stars.length} stjärnor`:`${wk} · varje känsla du registrerar planterar en blomma här ✦`;
+}
+const RITUAL_Q=[
+ 'Vad gjorde dig lite extra glad i dag?',
+ 'När kändes du senast riktigt sedd av mig?',
+ 'Vad skulle du vilja att vi gjorde mer av?',
+ 'Om vi kunde resa i morgon, vart skulle du vilja gå?',
+ 'Vad är något litet jag gör som du inte säger så ofta?',
+ 'Vilken sång får dig att tänka på oss?',
+ 'Vad behöver du mer av just den här veckan?',
+ 'Vilket minne vill du att vi ska skapa i år?',
+ 'Hur visar du kärlek bäst – och hur vill du få den?',
+ 'Vad är du stolt över hos oss?',
+ 'Om dagen vore en film, vilken titel skulle den ha?',
+ 'Vad skulle du vilja att vi lämnade bakom oss i år?',
+ 'När skrattade vi senast så att det gjorde ont?',
+ 'Vad drömmer du om för oss om fem år?',
+ 'Vilken liten sak gjorde skillnad i dag?',
+ 'Vad vill du att jag ska påminna dig om när du tvivlar?'
+];
+function ritualIndex(){const k=todayKey(),day=Math.floor(new Date(k+'T00:00:00').getTime()/86400000);return ((day+(state.qOffset[k]||0))%RITUAL_Q.length+RITUAL_Q.length)%RITUAL_Q.length}
+function renderRitual(){
+  const k=todayKey(),q=RITUAL_Q[ritualIndex()];$('#ritualQ').textContent=`« ${q} »`;
+  const cur=state.dailyQ[k]||{a0:'',a1:'',l0:false,l1:false};const both=!!(cur.l0&&cur.l1);
+  [0,1].forEach(i=>{
+    const ta=$('#rAns'+i),btn=$('#rLock'+i),show=$('#rShow'+i),locked=!!cur['l'+i];
+    if(document.activeElement!==ta)ta.value=cur['a'+i]||'';
+    ta.disabled=locked;btn.textContent=locked?'Ändra':'Lås svar';
+    if(both)show.textContent=(cur['a'+i]||'—').trim();
+    else if(locked)show.textContent='✦ Svaret är låst – väntar på den andra …';
+    else show.textContent='';
+  });
+  $('#ritualHint').textContent=both?'Båda har svarat. Tack för att ni tog er tid ✦':(cur.l0||cur.l1)?'Ett svar är låst. Avslöjas när båda är klara.':'Svara var för sig. Båda svaren visas när ni har låst dem.';
+}
+function setRitualAnswer(i,v){const k=todayKey();const cur=state.dailyQ[k]||{a0:'',a1:'',l0:false,l1:false};cur['a'+i]=v;state.dailyQ[k]=cur;save();renderRitual()}
+[0,1].forEach(i=>{
+  $('#rAns'+i).addEventListener('input',e=>setRitualAnswer(i,e.target.value));
+  $('#rLock'+i).addEventListener('click',()=>{const k=todayKey(),cur=state.dailyQ[k]||{a0:'',a1:'',l0:false,l1:false};if(!(cur['a'+i]||'').trim()){toast('Skriv ett svar först ✦');return}cur['l'+i]=!cur['l'+i];state.dailyQ[k]=cur;save();renderRitual();if(cur.l0&&cur.l1){confetti(20);toast('Båda svaren är här ✦')}});
+});
+$('#swapQ').addEventListener('click',()=>{const k=todayKey();state.qOffset[k]=(state.qOffset[k]||0)+1;state.dailyQ[k]={a0:'',a1:'',l0:false,l1:false};save();renderRitual();toast('En ny fråga för i dag ✦')});
+function renderWait(){
+  const w=state.wait||{},title=w.title||'',date=w.date||'';
+  if(document.activeElement!==$('#waitTitle'))$('#waitTitle').value=title;
+  if(document.activeElement!==$('#waitDate'))$('#waitDate').value=date;
+  const parts=$('#countParts');parts.innerHTML='';
+  if(!date){$('#countBig').textContent='—';parts.textContent='Sätt ett datum att längta till';return}
+  const target=new Date(date+'T00:00:00');
+  if(isNaN(target)){$('#countBig').textContent='—';return}
+  const diff=target-new Date();
+  if(diff<=0){$('#countBig').textContent='💌 '+(title||'Dagen är här!');parts.textContent='Ni längtade hit – och nu är ni här';
+    if(state.waitDone!==date){state.waitDone=date;save();confetti(80);showSecret('💌',title||'Dagen är här','Allt det där ni längtade efter har kommit. Ta ett ögonblick och känn det.');}
+    return}
+  const d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000);
+  $('#countBig').textContent=title||'Något fint väntar';
+  [['dagar',d],['timmar',h],['minuter',m]].forEach(([lab,val])=>{const box=document.createElement('div');const b=document.createElement('b');b.textContent=val;box.append(b,document.createTextNode(lab));parts.appendChild(box)});
+}
+$('#saveWait').addEventListener('click',()=>{const title=$('#waitTitle').value.trim(),date=$('#waitDate').value;if(!date){toast('Välj ett datum först ✦');return}if(date<=todayKey()){toast('Välj ett datum i framtiden');return}state.wait={title,date};save();renderWait();toast('Nedräkningen är igång ✦')});
+setInterval(()=>{renderWait();renderTodayLine()},30000);
+function renderAll(){renderTodayLine();renderSecretCount();renderStars();renderGarden();renderRitual();renderWait();renderCapsules();renderCoupons();renderProfiles();renderStreak();renderMoods();renderMemory();renderLetters();renderTimeline();$('#songTitle').value=state.song.title||'';$('#songArtist').value=state.song.artist||'';$('#startDate').value=state.startDate||'';$('#thanksTxt').textContent=THANKS[Math.floor(Math.random()*THANKS.length)]}
 renderAll();
 </script>
 </body>
